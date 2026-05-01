@@ -1,22 +1,14 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "capybara-playwright-driver"
 
-# Workaround for ChromeDriver bug where Turbo Drive DOM replacement causes
-# "Node with given id does not belong to the document" to be raised as a generic
-# UnknownError instead of StaleElementReferenceError. Capybara only retries the
-# latter, so the error crashes the test instead of being retried.
-# See: https://github.com/SeleniumHQ/selenium/issues/15401
-# TODO: Remove when migrating to Playwright (capybara-playwright-driver)
-module ChromeNodeStaleElementPatch
-  def visible?
-    super
-  rescue Selenium::WebDriver::Error::UnknownError => e
-    raise Selenium::WebDriver::Error::StaleElementReferenceError, e.message if e.message.include?("does not belong to the document")
-    raise
-  end
+Capybara.register_driver(:playwright) do |app|
+  Capybara::Playwright::Driver.new(app,
+    browser_type: :chromium,
+    headless: true,
+    viewport: { width: 1400, height: 1400 })
 end
-Capybara::Selenium::ChromeNode.prepend(ChromeNodeStaleElementPatch)
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   include OauthHelpers
@@ -28,20 +20,24 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   if ENV["CAPYBARA_SERVER_PORT"]
     served_by host: "rails-app", port: ENV["CAPYBARA_SERVER_PORT"]
-
-    driven_by :selenium, using: :headless_chrome, screen_size: [1400, 1400], options: {
-      browser: :remote,
-      url: "http://#{ENV['SELENIUM_HOST']}:4444"
-    }
-  else
-    driven_by :selenium, using: :headless_chrome, screen_size: [1400, 1400]
   end
 
+  driven_by :playwright
+
   teardown do
-    # Clear Chrome's HTTP cache between tests to prevent stale responses.
-    # Pages with Cache-Control: public headers are cached by the browser,
-    # causing subsequent tests to see stale content when visiting the same URL.
-    page.driver.browser.execute_cdp("Network.clearBrowserCache") if page.driver.browser.respond_to?(:execute_cdp)
+    if page.driver.respond_to?(:with_playwright_page)
+      page.driver.with_playwright_page do |pw_page|
+        pw_page.context.clear_cookies
+        # Clear HTTP cache between tests to prevent stale responses.
+        # Pages with Cache-Control: public headers are cached by the browser,
+        # causing subsequent tests to see stale content when visiting the same URL.
+        cdp = pw_page.context.new_cdp_session(pw_page)
+        cdp.send_message("Network.clearBrowserCache")
+        cdp.detach
+      rescue Playwright::TargetClosedError
+        # Browser already closed
+      end
+    end
   end
 
   def sign_in(user = nil)
