@@ -5,6 +5,7 @@ require "capybara-playwright-driver"
 
 Capybara.register_driver(:playwright) do |app|
   Capybara::Playwright::Driver.new(app,
+    playwright_cli_executable_path: File.expand_path("../bin/playwright", __dir__),
     browser_type: :chromium,
     headless: true,
     viewport: { width: 1400, height: 1400 })
