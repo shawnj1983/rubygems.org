@@ -31,19 +31,13 @@ This starts PostgreSQL 14, Memcached, and OpenSearch. The `-d` flag runs them in
 
 The required version is in `.ruby-version` (currently `4.0.2`). Use your preferred version manager: [rbenv](https://github.com/rbenv/rbenv), [mise](https://mise.jdx.dev), and [asdf](https://asdf-vm.com) all work well.
 
-**3. Install dependencies and set up the database**
+**3. Install dependencies and start the server**
 
 ```bash
 ./bin/setup
 ```
 
-This installs gems, copies `config/database.yml` from the sample, prepares and seeds the database, and installs the Playwright browser used by system tests.
-
-**4. Start the Rails server**
-
-```bash
-bin/rails s
-```
+This installs gems, copies `config/database.yml` from the sample, prepares and seeds the database, installs the Playwright browser used by system tests, and starts the Rails server. Pass `--skip-server` if you only want to run the setup steps.
 
 Visit [http://localhost:3000](http://localhost:3000) in your browser. That’s it!
 
