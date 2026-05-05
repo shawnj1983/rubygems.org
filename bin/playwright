@@ -6,6 +6,10 @@
 
 set -eu
 
+echo "[bin/playwright] invoked: pid=$$ ppid=$PPID cwd=$(pwd) args=$*" >&2
+
 PLAYWRIGHT_CLI_VERSION=$(bundle exec ruby -e 'require "playwright"; puts Playwright::COMPATIBLE_PLAYWRIGHT_VERSION.strip')
+
+echo "[bin/playwright] resolved version=[$PLAYWRIGHT_CLI_VERSION]" >&2
 
 exec npx --yes "playwright@${PLAYWRIGHT_CLI_VERSION}" "$@"
