@@ -37,7 +37,13 @@ The required version is in `.ruby-version` (currently `4.0.2`). Use your preferr
 ./bin/setup
 ```
 
-This installs gems, copies `config/database.yml` from the sample, prepares and seeds the database.
+This installs gems, copies `config/database.yml` from the sample, prepares and seeds the database, and installs the Playwright browser used by system tests.
+
+**4. Start the Rails server**
+
+```bash
+bin/rails s
+```
 
 Visit [http://localhost:3000](http://localhost:3000) in your browser. That’s it!
 
@@ -49,10 +55,10 @@ You can open this repository in [GitHub Codespaces](https://github.com/codespace
 
 ### Running tests
 
-System tests run in Chrome via Playwright. If you don't already have Chrome installed:
+System tests run in Chromium via Playwright. `bin/setup` installs the browser for you; if you ever need to install it directly:
 
 ```bash
-bin/playwright install chrome
+bin/playwright install chromium
 ```
 
 With the services from step 1 running:

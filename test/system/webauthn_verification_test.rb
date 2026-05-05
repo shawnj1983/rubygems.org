@@ -134,6 +134,7 @@ class WebAuthnVerificationTest < ApplicationSystemTestCase
     visit status_api_v1_webauthn_verification_path(webauthn_token: @verification.path_token, format: :json)
 
     assert_equal status, JSON.parse(page.text)["status"]
+  ensure
     fullscreen_playwright_driver
   end
 
