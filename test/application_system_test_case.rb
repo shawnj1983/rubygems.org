@@ -19,9 +19,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     SimpleCov.command_name "system-worker-#{worker}"
   end
 
-  if ENV["CAPYBARA_SERVER_PORT"]
-    served_by host: "rails-app", port: ENV["CAPYBARA_SERVER_PORT"]
-  end
+  served_by host: "rails-app", port: ENV["CAPYBARA_SERVER_PORT"] if ENV["CAPYBARA_SERVER_PORT"]
 
   driven_by :playwright
 

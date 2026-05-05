@@ -246,7 +246,5 @@ class MultifactorAuthsTest < ApplicationSystemTestCase
     click_button "Update"
   end
 
-  def go_back
-    page.go_back
-  end
+  delegate :go_back, to: :page
 end

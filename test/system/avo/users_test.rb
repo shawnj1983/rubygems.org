@@ -32,6 +32,7 @@ class Avo::UsersSystemTest < ApplicationSystemTestCase
 
     within("[role='dialog']") do
       fill_in "Comment", with: "A nice long comment"
+
       assert_field "Comment", with: "A nice long comment"
       click_button "Reset MFA"
     end
@@ -116,6 +117,7 @@ class Avo::UsersSystemTest < ApplicationSystemTestCase
 
     within("[role='dialog']") do
       fill_in "Comment", with: "A nice long comment"
+
       assert_field "Comment", with: "A nice long comment"
       click_button "Block User"
     end
@@ -219,6 +221,7 @@ class Avo::UsersSystemTest < ApplicationSystemTestCase
 
       within("[role='dialog']") do
         fill_in "Comment", with: "A nice long comment"
+
         assert_field "Comment", with: "A nice long comment"
         select("Public Gem", from: "Template")
         click_button "Reset Api Key"
@@ -303,6 +306,7 @@ class Avo::UsersSystemTest < ApplicationSystemTestCase
 
     within("[role='dialog']") do
       fill_in "Comment", with: "A nice long comment"
+
       assert_field "Comment", with: "A nice long comment"
       click_button "Yank all Rubygems"
     end
@@ -404,6 +408,7 @@ class Avo::UsersSystemTest < ApplicationSystemTestCase
 
     within("[role='dialog']") do
       fill_in "Comment", with: "A nice long comment"
+
       assert_field "Comment", with: "A nice long comment"
       click_button "Yank User"
     end
@@ -547,6 +552,7 @@ class Avo::UsersSystemTest < ApplicationSystemTestCase
 
       within("[role='dialog']") do
         fill_in "Comment", with: "A nice long comment"
+
         assert_field "Comment", with: "A nice long comment"
         fill_in "Email", with: "gem-maintainer-001@example.com"
         click_button "Change User Email"
@@ -628,6 +634,7 @@ class Avo::UsersSystemTest < ApplicationSystemTestCase
 
     within("[role='dialog']") do
       fill_in "Comment", with: "A nice long comment"
+
       assert_field "Comment", with: "A nice long comment"
       fill_in "Email", with: "gem-user-001@example.com"
       click_button "Create User"

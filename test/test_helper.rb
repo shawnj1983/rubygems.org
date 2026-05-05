@@ -261,14 +261,14 @@ class ActiveSupport::TestCase
       @cdp_session ||= pw_page.context.new_cdp_session(pw_page)
       @cdp_session.send_message("WebAuthn.enable")
       result = @cdp_session.send_message("WebAuthn.addVirtualAuthenticator", params: {
-        options: {
-          protocol: "ctap2",
-          transport: "internal",
-          hasResidentKey: resident_key,
-          hasUserVerification: user_verification,
-          isUserVerified: user_verified
-        }
-      })
+                                           options: {
+                                             protocol: "ctap2",
+                                             transport: "internal",
+                                             hasResidentKey: resident_key,
+                                             hasUserVerification: user_verification,
+                                             isUserVerified: user_verified
+                                           }
+                                         })
       @authenticator_id = result["authenticatorId"]
     end
   end
@@ -278,8 +278,8 @@ class ActiveSupport::TestCase
 
     page.driver.with_playwright_page do |_pw_page|
       @cdp_session.send_message("WebAuthn.removeVirtualAuthenticator", params: {
-        authenticatorId: @authenticator_id
-      })
+                                  authenticatorId: @authenticator_id
+                                })
     rescue Playwright::TargetClosedError
       # Browser already closed during teardown
     ensure
