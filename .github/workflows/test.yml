@@ -44,7 +44,7 @@ jobs:
           ruby-version: "4.0.2"
           rubygems-version: "4.0.8"
           install-avo-pro: ${{ matrix.tests.id != 'avo-without-pro' }}
-          install-playwright: ${{ matrix.tests.id == 'system' }}
+          install-playwright: ${{ matrix.tests.id != 'general' }}
 
       - name: Tests ${{ matrix.tests.name }}
         id: test-all
