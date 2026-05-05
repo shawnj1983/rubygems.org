@@ -1,244 +1,111 @@
-Contribution Guidelines
-=======================
+# Contribution Guidelines
 
 Want to get started working on RubyGems.org? Start here!
 
-How To Contribute
------------------
+This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By participating, you agree to uphold it.
 
-* Follow the steps described in [Development Setup](#development-setup)
-* Create a topic branch: `git checkout -b awesome_feature`
-* Commit your changes
-* Keep up to date: `git fetch && git rebase origin/master`
+## Where to start
 
-Once you’re ready:
+If you're looking for something to work on, check the [good first issue](https://github.com/rubygems/rubygems.org/labels/good%20first%20issue) label on GitHub Issues. Reviewing and testing [open Dependabot PRs](https://github.com/rubygems/rubygems.org/pulls/app%2Fdependabot) is another great way to get familiar with the codebase.
 
-* Fork the project on GitHub
-* Add your repository as a remote: `git remote add your_remote your_repo`
-* Push up your branch: `git push your_remote awesome_feature`
-* Create a Pull Request for the topic branch, asking for review.
+Once your PR is open, the core team typically reviews within a week. If you haven't heard back after two weeks, feel free to ping the thread.
 
-If you’re looking for things to hack on, please check
-[GitHub Issues](https://github.com/rubygems/rubygems.org/issues). If you’ve
-found bugs or have feature ideas don’t be afraid to pipe up and ask the
-[mailing list](https://groups.google.com/group/rubygems-org) or IRC channel
-(`#rubygems` on `irc.freenode.net`) about them.
+## Development Setup
 
-Acceptance
-----------
+RubyGems.org is a Ruby on Rails 8 application backed by PostgreSQL, OpenSearch, and Memcached. The quickest way to get everything running is with Docker Compose, which manages all three services for you.
 
-**Contributions WILL NOT be accepted without tests.**
+> [!NOTE]
+> If you need to host your own gem server rather than contribute to rubygems.org itself, check out [Gemstash](https://github.com/bundler/gemstash) instead.
 
-If you haven't tested before, start reading up in the `test/` directory to see
-what's going on. If you've got good links regarding TDD or testing in general
-feel free to add them here!
+### Quick start
 
-Branching
----------
+**1. Start the database and search services**
 
-For your own development, use the topic branches. Basically, cut each
-feature into its own branch and send pull requests based off those.
+```bash
+docker compose up -d
+```
 
-The master branch is the main production branch. **Always** should be
-fast-forwardable.
+This starts PostgreSQL 14, Memcached, and OpenSearch. The `-d` flag runs them in the background.
 
-Development Setup
------------------
+**2. Install Ruby**
 
-This page is for setting up Rubygems on a local development machine to
-contribute patches/fixes/awesome stuff. **If you need to host your own
-gem server, please consider checking out
-[Gemstash](https://github.com/bundler/gemstash). It's designed to
-provide pass-through caching for RubyGems.org, as well as host private
-gems for your organization..**
+The required version is in `.ruby-version` (currently `4.0.2`). Use your preferred version manager: [rbenv](https://github.com/rbenv/rbenv), [mise](https://mise.jdx.dev), and [asdf](https://asdf-vm.com) all work well.
 
-### Getting the code
+**3. Install dependencies and set up the database**
 
-Clone the repo: `git clone https://github.com/rubygems/rubygems.org.git`
-Move to the newly cloned repository directory: `cd rubygems.org`
+```bash
+./bin/setup
+```
 
-### Setting up the environment
+This installs gems, copies `config/database.yml` from the sample, prepares and seeds the database.
 
-Rubygems.org is a Ruby on Rails application.
-The app depends on OpenSearch, Memcached, and PostgreSQL.
-Google Chrome is used for tests.
+Visit [http://localhost:3000](http://localhost:3000) in your browser. That’s it!
 
-Setup the development environment using one of the approaches below.
+### GitHub Codespaces
 
-#### Environment (Docker)
+You can open this repository in [GitHub Codespaces](https://github.com/codespaces) for a zero-install cloud environment.
 
-There is a `docker-compose.yml` file inside the project that easily lets you spin up
-postgresql, memcached & elasticsearch.
-
-Note: Docker compose does not run the rubygems.org application itself.
-
-* Install Docker. See instructions at https://docs.docker.com/get-docker/
-* run `docker compose up` to start the required services.
-
-Follow the instructions below on how to install Bundler and setup the database.
-
-#### Environment (OS X)
-
-* Install OpenSearch:
-
-  * Pull OpenSearch `2.13.0` : `docker pull opensearchproject/opensearch:2.13.0`
-  * Running OpenSearch from the command line:
-
-  ```
-  docker run -p 9200:9200 -e "discovery.type=single-node" -e "DISABLE_SECURITY_PLUGIN=true" -e "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m" opensearchproject/opensearch:2.13.0
-  ```
-
-  * Note that `-e "DISABLE_SECURITY_PLUGIN=true"` disables authentication.
-
-* Install PostgreSQL (>= 14.x): `brew install postgresql`
-  * Setup information: `brew info postgresql`
-* Install memcached: `brew install memcached`
-  * Show all memcached options: `memcached -h`
-* Install Google-Chrome: `brew install google-chrome --cask`
-
-#### Environment (Linux - Debian/Ubuntu)
-
-* Install OpenSearch (see the docker installation instructions above):
-  * Pull OpenSearch `2.13.0` : `docker pull opensearchproject/opensearch:2.13.0`
-  * Running OpenSearch from the command line:
-  ```
-  docker run -p 9200:9200 -e "discovery.type=single-node" -e "DISABLE_SECURITY_PLUGIN=true" -e "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m" opensearchproject/opensearch:2.13.0
-  ```
-* Install PostgreSQL: `apt-get install postgresql postgresql-server-dev-all`
-  * Help to setup database <https://wiki.debian.org/PostgreSql>
-* Install memcached: `apt-get install memcached`
-  * Show all memcached options: `memcached -h`
-* Install Google-Chrome:
-  * Download latest stable: `wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb`
-  * Install chrome: `sudo dpkg -i google-chrome-stable_current_amd64.deb`
-
-### Installing ruby, gem dependencies, and setting up the database
-
-* Use Ruby 4.0.x
-  * See: [Ruby install instructions](https://www.ruby-lang.org/en/downloads/).
-  * `.ruby-version` is present and can be used.
-* Use Rubygems 3.6.x
-* Install bundler:
-  `gem install bundler`
-* Install dependencies and setup the database:
-  `./bin/setup`
-* Set up search indexes:
-    `bundle exec rake searchkick:reindex CLASS=Rubygem`
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/rubygems/rubygems.org?quickstart=1)
 
 ### Running tests
 
-Make sure that the tests run successfully before making changes.
-
-* Depending on how you setup your environment, run `docker compose up` or
-  ensure opensearch, memcached, and postgres are running.
-* Run the tests: `bin/rails test:all`
-* See also: [Ruby on Rails testing documentation](https://guides.rubyonrails.org/testing.html).
-
-### Running the application
-
-* Depending on how you setup your environment, run `docker compose up` or
-  ensure opensearch, memcached, and postgres are running.
-* Start the application: `bin/rails s`
-* Visit http://localhost:3000 in your browser.
-
-#### Confirmation emails links
-
-* [Account confirmation email](http://localhost:3000/rails/mailers/mailer/email_confirmation)
-* [A list of all email previews](http://localhost:3000/rails/mailers)
-
-#### Formatting and Linting
-
-We use RuboCop for Ruby and Prettier for JavaScript to enforce consistent coding styles throughout the project.
-Please ensure any changes you make conform to our style standards or else the build will fail.
-
-**Check formatting for all code:**
-
-    bin/rubocop
-    bin/prettier
-
-**Automatically fix formatting issues:**
-
-    rake format           # Fix both Ruby and JavaScript formatting
-    rake format:ruby      # Fix Ruby formatting only (runs rubocop --fix-layout)
-    rake format:js        # Fix JavaScript formatting only (runs prettier)
-
-**Manual commands:**
-
-For Ruby formatting:
-
-    bundle exec rake rubocop:autocorrect
-
-For JavaScript formatting:
-
-    bin/prettier --write
-
-#### Importing gems into the database
-
-* Import gems into the database with Rake task.
-    `bundle exec rake "gemcutter:import:process[vendor/cache]"`
-    * _To import a small set of gems you can point the import process to any
-        gems cache directory, like a very small `rvm` gemset for instance, or
-	specifying `GEM_PATH/cache` instead of `vendor/cache`._
-* If you need the index available then run `bundle exec rake gemcutter:index:update`.
-    This primes the filesystem gem index for local use.
-
-#### Getting the test data
-
-* A good way to get some test data is to import from a local gem directory.
-`gem env` will tell you where rubygems stores your gems. Run
-`bundle exec rake "gemcutter:import:process[#{INSTALLATION_DIRECTORY}/cache]"`
-
-* If you see "Processing 0 gems" you’ve probably specified the wrong
-directory. The proper directory will be full of .gem files.
-
-#### Getting the data dumps
-* You can use rubygems.org data [dumps](https://rubygems.org/pages/data) to test the
-application in a development environment, especially for performance-related issues.
-* To load the main database dump into Postgres, use the `script/load-pg-dump` script. e.g.
-
-    ``` bash
-    $ ./script/load-pg-dump -d rubygems_development ~/Downloads/public_postgresql.tar
-    ```
-
-#### Pushing gems
-
-* In order to push a gem to your local installation use a command like
-    the following:
-
-    ``` bash
-    RUBYGEMS_HOST=http://localhost:3000 gem push hola-0.0.3.gem
-    ```
-
-#### Developing with dev secrets
-
-If you're a member of the RubyGems.org team and have access to development secrets in the shared 1Password,
-you can automatically use those secrets by installing the [1Password CLI](https://developer.1password.com/docs/cli)
-and prefixing your commands with `script/dev`.
-
-For example, running `script/dev bin/rails s` will launch the development server with development secrets set in
-the environment.
-
-#### Running with local RSTUF
-
-There is experimental [RSTUF](https://repository-service-tuf.readthedocs.io/en/stable/) support in RubyGems.org. When `RSTUF_API_URL` environment variable is set, RSTUF functionality is enabled. Easiest way to setup RSTUF locally is to follow [official docker guide](https://repository-service-tuf.readthedocs.io/en/latest/guide/deployment/guide/docker.html). It starts RSTUF API available at `http://localhost:80` by default and app can be locally started using following command.
+System tests run in Chrome via Playwright. If you don't already have Chrome installed:
 
 ```bash
-RSTUF_API_URL="http://localhost:80" bin/rails s
+bin/playwright install chrome
 ```
 
----
+With the services from step 1 running:
 
-When everything is set up, start the web server with `rails server` and browse to
-[localhost:3000](http://localhost:3000)!
+```bash
+bin/rails test:all
+```
 
-Database Layout
----------------
+### Formatting and linting
 
-Courtesy of [Rails ERD](https://voormedia.github.io/rails-erd/)
+We use RuboCop for Ruby and Prettier for JavaScript. The build will fail if your changes don’t conform to the project style.
 
-    bin/rails gen_erd
+Check formatting:
 
-Locales
--------
+```bash
+bin/rubocop
+bin/prettier
+```
 
-You can add the translations in `config/locales/en.yml` then use `bin/fill-locales` to fill the other locales with `nil` values for your translations.
+### Useful development tasks
+
+#### Email previews
+
+With the server running, visit [http://localhost:3000/rails/mailers](http://localhost:3000/rails/mailers) to preview all mailer templates, including the [account confirmation email](http://localhost:3000/rails/mailers/mailer/email_confirmation).
+
+#### Importing gems
+
+Import a local gem cache into your development database:
+
+```bash
+bundle exec rake "gemcutter:import:process[vendor/cache]"
+```
+
+You can point this at any directory full of `.gem` files, for example `$(gem env gemdir)/cache`. If you see "Processing 0 gems", the directory is wrong or empty. To prime the filesystem index afterwards:
+
+```bash
+bundle exec rake gemcutter:index:update
+```
+
+#### Loading production data dumps
+
+For performance testing, download a [data dump](https://rubygems.org/pages/data) and load it with:
+
+```bash
+./script/load-pg-dump -d rubygems_development ~/Downloads/public_postgresql.tar
+```
+
+#### Pushing a gem to your local instance
+
+```bash
+RUBYGEMS_HOST=http://localhost:3000 gem push hola-0.0.3.gem
+```
+
+## Locales
+
+Add translations to `config/locales/en.yml`, then run `bin/fill-locales` to populate the other locale files with `nil` placeholders for your new keys.
