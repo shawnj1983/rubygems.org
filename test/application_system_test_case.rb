@@ -3,14 +3,6 @@
 require "test_helper"
 require "capybara-playwright-driver"
 
-Capybara.register_driver(:playwright) do |app|
-  Capybara::Playwright::Driver.new(app,
-    playwright_cli_executable_path: File.expand_path("../bin/playwright", __dir__),
-    browser_type: :chromium,
-    headless: true,
-    viewport: { width: 1400, height: 1400 })
-end
-
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   include OauthHelpers
   include AvoHelpers
@@ -21,7 +13,15 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
   served_by host: "rails-app", port: ENV["CAPYBARA_SERVER_PORT"] if ENV["CAPYBARA_SERVER_PORT"]
 
-  driven_by :playwright
+  # Rails' driven_by registers the :playwright Capybara driver itself, so any
+  # standalone Capybara.register_driver block would be overwritten. Pass the
+  # Capybara::Playwright::Driver options through `options:` instead — that's
+  # what gets forwarded to the driver constructor.
+  driven_by :playwright, screen_size: [1400, 1400], options: {
+    playwright_cli_executable_path: File.expand_path("../bin/playwright", __dir__),
+    browser_type: :chromium,
+    headless: true
+  }
 
   teardown do
     if page.driver.respond_to?(:with_playwright_page)
