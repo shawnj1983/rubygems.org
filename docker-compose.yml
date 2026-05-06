@@ -24,7 +24,7 @@ services:
           "curl",
           "--fail",
           "--silent",
-          "http://localhost:9200/_cluster/health?wait_for_status=green&timeout=5s",
+          "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s",
         ]
       interval: 5s
       timeout: 5s
